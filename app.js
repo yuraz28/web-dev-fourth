@@ -2,7 +2,7 @@
  * Основная логика приложения прогноза погоды
  */
 
-import { getWeatherForecast, searchCities, getCityNameByCoordinates } from './api.js';
+import { getWeatherForecast, searchCities } from './api.js';
 import { saveAppState, loadAppState, getInitialState } from './storage.js';
 
 // Состояние приложения
@@ -122,37 +122,16 @@ function requestGeolocation() {
     }
 
     navigator.geolocation.getCurrentPosition(
-        async (position) => {
-            const latitude = position.coords.latitude;
-            const longitude = position.coords.longitude;
-            
-            // Получаем название города по координатам
-            let cityName = null;
-            try {
-                cityName = await getCityNameByCoordinates(latitude, longitude);
-            } catch (error) {
-                // Если не удалось получить название города, используем базовое название
-            }
-            
-            const locationName = cityName 
-                ? `Текущее местоположение: ${cityName}`
-                : 'Текущее местоположение';
-            
+        (position) => {
             const location = {
                 type: 'geolocation',
-                name: locationName,
-                latitude: latitude,
-                longitude: longitude
+                name: 'Текущее местоположение',
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude
             };
             
             appState.currentLocation = location;
             saveAppState(appState);
-            
-            // Обновляем заголовок
-            if (elements.currentLocationTitle) {
-                elements.currentLocationTitle.textContent = locationName;
-            }
-            
             loadWeatherForLocation(location, 'current');
         },
         (error) => {
