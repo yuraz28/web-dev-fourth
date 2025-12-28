@@ -291,21 +291,42 @@ function createDayCard(day, isToday, units) {
     if (day.precipitation.rain > 0) {
         const rainItem = document.createElement('div');
         rainItem.className = 'forecast-day__detail-item';
-        rainItem.innerHTML = `<span>Дождь:</span> <span>${day.precipitation.rain} ${units.rain}</span>`;
+        
+        const rainLabel = document.createElement('span');
+        rainLabel.textContent = 'Дождь:';
+        const rainValue = document.createElement('span');
+        rainValue.textContent = `${day.precipitation.rain} ${units.rain}`;
+        
+        rainItem.appendChild(rainLabel);
+        rainItem.appendChild(rainValue);
         details.appendChild(rainItem);
     }
     
     if (day.precipitation.snowfall > 0) {
         const snowItem = document.createElement('div');
         snowItem.className = 'forecast-day__detail-item';
-        snowItem.innerHTML = `<span>Снег:</span> <span>${day.precipitation.snowfall} ${units.snowfall}</span>`;
+        
+        const snowLabel = document.createElement('span');
+        snowLabel.textContent = 'Снег:';
+        const snowValue = document.createElement('span');
+        snowValue.textContent = `${day.precipitation.snowfall} ${units.snowfall}`;
+        
+        snowItem.appendChild(snowLabel);
+        snowItem.appendChild(snowValue);
         details.appendChild(snowItem);
     }
     
     if (day.snowDepth > 0) {
         const depthItem = document.createElement('div');
         depthItem.className = 'forecast-day__detail-item';
-        depthItem.innerHTML = `<span>Глубина снега:</span> <span>${day.snowDepth} ${units.snowDepth}</span>`;
+        
+        const depthLabel = document.createElement('span');
+        depthLabel.textContent = 'Глубина снега:';
+        const depthValue = document.createElement('span');
+        depthValue.textContent = `${day.snowDepth} ${units.snowDepth}`;
+        
+        depthItem.appendChild(depthLabel);
+        depthItem.appendChild(depthValue);
         details.appendChild(depthItem);
     }
     
