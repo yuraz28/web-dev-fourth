@@ -37,6 +37,42 @@ export async function getWeatherForecast(latitude, longitude, forecastDays = 3) 
 }
 
 /**
+ * Получение названия города по координатам (обратное геокодирование)
+ * @param {number} latitude - Широта
+ * @param {number} longitude - Долгота
+ * @returns {Promise<string|null>} Название города или null
+ */
+export async function getCityNameByCoordinates(latitude, longitude) {
+    try {
+        const params = new URLSearchParams({
+            latitude: latitude.toString(),
+            longitude: longitude.toString(),
+            count: '1',
+            language: 'ru',
+            format: 'json'
+        });
+
+        const url = `${GEOCODING_API_BASE}?${params.toString()}`;
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        if (!data.results || data.results.length === 0) {
+            return null;
+        }
+
+        const city = data.results[0];
+        return city.name || null;
+    } catch (error) {
+        return null;
+    }
+}
+
+/**
  * Поиск городов по запросу
  * @param {string} query - Поисковый запрос
  * @returns {Promise<Array>} Массив найденных городов

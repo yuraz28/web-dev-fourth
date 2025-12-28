@@ -2,7 +2,7 @@
  * Основная логика приложения прогноза погоды
  */
 
-import { getWeatherForecast, searchCities } from './api.js';
+import { getWeatherForecast, searchCities, getCityNameByCoordinates } from './api.js';
 import { saveAppState, loadAppState, getInitialState } from './storage.js';
 
 // Состояние приложения
@@ -89,21 +89,27 @@ function loadSavedState() {
     if (savedState) {
         appState = savedState;
         
+        // Загружаем погоду для сохраненного местоположения, если есть
         if (appState.currentLocation) {
+            // Обновляем заголовок
+            if (elements.currentLocationTitle) {
+                elements.currentLocationTitle.textContent = appState.currentLocation.name;
+            }
             loadWeatherForLocation(appState.currentLocation, 'current');
-        } else {
-            requestGeolocation();
         }
         
+        // Загружаем дополнительные города
         if (appState.additionalCities && appState.additionalCities.length > 0) {
             appState.additionalCities.forEach(city => {
                 addCityCard(city);
                 loadWeatherForLocation(city, 'additional');
             });
         }
-    } else {
-        requestGeolocation();
     }
+    
+    // Всегда запрашиваем геолокацию при загрузке страницы
+    // Если есть сохраненное местоположение, оно будет обновлено
+    requestGeolocation();
 }
 
 /**
@@ -116,16 +122,37 @@ function requestGeolocation() {
     }
 
     navigator.geolocation.getCurrentPosition(
-        (position) => {
+        async (position) => {
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+            
+            // Получаем название города по координатам
+            let cityName = null;
+            try {
+                cityName = await getCityNameByCoordinates(latitude, longitude);
+            } catch (error) {
+                // Если не удалось получить название города, используем базовое название
+            }
+            
+            const locationName = cityName 
+                ? `Текущее местоположение: ${cityName}`
+                : 'Текущее местоположение';
+            
             const location = {
                 type: 'geolocation',
-                name: 'Текущее местоположение',
-                latitude: position.coords.latitude,
-                longitude: position.coords.longitude
+                name: locationName,
+                latitude: latitude,
+                longitude: longitude
             };
             
             appState.currentLocation = location;
             saveAppState(appState);
+            
+            // Обновляем заголовок
+            if (elements.currentLocationTitle) {
+                elements.currentLocationTitle.textContent = locationName;
+            }
+            
             loadWeatherForLocation(location, 'current');
         },
         (error) => {
