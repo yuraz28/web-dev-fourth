@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прогноз погоды</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="header__title">Прогноз погоды</h1>
+            <button class="btn btn--refresh" id="refreshBtn" aria-label="Обновить прогноз погоды">
+                <span class="btn__text">Обновить</span>
+            </button>
+        </header>
+
+        <main class="main">
+            <div class="weather-section" id="currentLocationSection">
+                <div class="weather-card" id="currentLocationCard">
+                    <div class="weather-card__header">
+                        <h2 class="weather-card__title" id="currentLocationTitle">Текущее местоположение</h2>
+                    </div>
+                    <div class="weather-card__content" id="currentLocationContent">
+                        <div class="loading" id="currentLocationLoading">
+                            <div class="loading__spinner"></div>
+                            <p class="loading__text">Загрузка данных о погоде...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="weather-section" id="additionalCitiesSection">
+                <h2 class="section-title">Дополнительные города</h2>
+                <div class="cities-list" id="citiesList">
+                    <!-- Города будут добавлены динамически -->
+                </div>
+                <button class="btn btn--add" id="addCityBtn">
+                    <span class="btn__text">Добавить город</span>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальное окно для добавления города -->
+    <div class="modal" id="addCityModal">
+        <div class="modal__overlay"></div>
+        <div class="modal__content">
+            <div class="modal__header">
+                <h2 class="modal__title">Добавить город</h2>
+                <button class="modal__close" id="closeModalBtn" aria-label="Закрыть">
+                    <span class="modal__close-icon">&times;</span>
+                </button>
+            </div>
+            <div class="modal__body">
+                <form class="city-form" id="cityForm">
+                    <div class="form-group">
+                        <label for="cityInput" class="form-label">Название города</label>
+                        <div class="autocomplete-wrapper">
+                            <input 
+                                type="text" 
+                                id="cityInput" 
+                                class="form-input" 
+                                placeholder="Введите название города"
+                                autocomplete="off"
+                                aria-autocomplete="list"
+                                aria-expanded="false"
+                                aria-controls="citySuggestions"
+                            >
+                            <div class="autocomplete-dropdown" id="citySuggestions" role="listbox"></div>
+                        </div>
+                        <div class="form-error" id="cityInputError" role="alert"></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn--primary" id="submitCityBtn">
+                            <span class="btn__text">Добавить</span>
+                        </button>
+                        <button type="button" class="btn btn--secondary" id="cancelCityBtn">
+                            <span class="btn__text">Отмена</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
+
